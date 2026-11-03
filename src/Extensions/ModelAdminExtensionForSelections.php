@@ -80,7 +80,13 @@ JS;
         $usepredefinedselection = $owner->getRequest()->getVar('usepredefinedselection');
         if ($usepredefinedselection) {
             $selection = Selection::get()->byID((int) $usepredefinedselection);
-            if ($selection && $selection->exists()) {
+            // the selection has to be for the model that is being managed and the user has to be allowed to see it
+            if (
+                $selection
+                && $selection->exists()
+                && (string) $selection->ModelClassName === (string) $owner->modelClass
+                && $selection->canView()
+            ) {
                 return $selection;
             }
         }
