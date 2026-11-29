@@ -64,7 +64,7 @@ JS;
     public function updateList(&$list)
     {
         $selection = $this->getUserPredefinedSelection();
-        if ($selection && $selection->exists()) {
+        if ($selection instanceof Selection && $selection->exists()) {
             $list = $selection->getSelectionDataList();
         }
     }
@@ -99,7 +99,7 @@ JS;
         // @todo: this does not seem to work
         $owner = $this->getOwner();
         $selection = $this->getUserPredefinedSelection();
-        if ($selection && $selection->exists()) {
+        if ($selection instanceof Selection && $selection->exists()) {
             $displayFields = $selection->getSelectionDisplayFields();
             if ($displayFields !== []) {
                 $field
