@@ -64,7 +64,7 @@ JS;
     public function updateList(&$list)
     {
         $selection = $this->getUserPredefinedSelection();
-        if ($selection && $selection->exists()) {
+        if ($selection instanceof Selection && $selection->exists()) {
             $list = $selection->getSelectionDataList();
         }
     }
@@ -80,7 +80,13 @@ JS;
         $usepredefinedselection = $owner->getRequest()->getVar('usepredefinedselection');
         if ($usepredefinedselection) {
             $selection = Selection::get()->byID((int) $usepredefinedselection);
-            if ($selection && $selection->exists()) {
+            // the selection has to be for the model that is being managed and the user has to be allowed to see it
+            if (
+                $selection
+                && $selection->exists()
+                && (string) $selection->ModelClassName === (string) $owner->modelClass
+                && $selection->canView()
+            ) {
                 return $selection;
             }
         }
@@ -93,7 +99,7 @@ JS;
         // @todo: this does not seem to work
         $owner = $this->getOwner();
         $selection = $this->getUserPredefinedSelection();
-        if ($selection && $selection->exists()) {
+        if ($selection instanceof Selection && $selection->exists()) {
             $displayFields = $selection->getSelectionDisplayFields();
             if ($displayFields !== []) {
                 $field

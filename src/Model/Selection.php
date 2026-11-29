@@ -125,63 +125,61 @@ class Selection extends DataObject
             return FieldList::create(
                 $this->getSelectClassNameField(true)
             );
-        } else {
-            $this->write();
-            $fields = parent::getCMSFields();
-            $fields->replaceField(
-                'ModelClassName',
-                $this->getSelectClassNameField(false)
-            );
-            $limitTo = $fields->dataFieldByName('LimitTo');
-            $limitTo->setDescription(
-                'Leave empty (0) to show all records. Set to, for example, 10 to show only the first 10 records.'
-            );
-            $startFromRecordNumber = $fields->dataFieldByName('StartFromRecordNumber');
-            $startFromRecordNumber->setDescription(
-                'Leave empty (0) to start from the first record.'
-            );
-            $fields->removeByName('LimitTo');
-            $fields->removeByName('StartFromRecordNumber');
+        }
+        $this->write();
+        $fields = parent::getCMSFields();
+        $fields->replaceField(
+            'ModelClassName',
+            $this->getSelectClassNameField(false)
+        );
+        $limitTo = $fields->dataFieldByName('LimitTo');
+        $limitTo->setDescription(
+            'Leave empty (0) to show all records. Set to, for example, 10 to show only the first 10 records.'
+        );
+        $startFromRecordNumber = $fields->dataFieldByName('StartFromRecordNumber');
+        $startFromRecordNumber->setDescription(
+            'Leave empty (0) to start from the first record.'
+        );
+        $fields->removeByName('LimitTo');
+        $fields->removeByName('StartFromRecordNumber');
+        $fields->addFieldsToTab(
+            'Root.Main',
+            [
+                FieldGroup::create($limitTo, $startFromRecordNumber),
+            ]
+        );
+        $fields->addFieldsToTab(
+            'Root.FilterSelection',
+            [
+                $fields->dataFieldByName('FilterAny')
+            ],
+            'FilterSelection'
+        );
+        $list = $this->getSelectionDataList();
+        if ($list instanceof DataList) {
             $fields->addFieldsToTab(
-                'Root.Main',
+                'Root.Matches',
                 [
-                    FieldGroup::create($limitTo, $startFromRecordNumber),
-                ]
-            );
-
-            $fields->addFieldsToTab(
-                'Root.FilterSelection',
-                [
-                    $fields->dataFieldByName('FilterAny')
+                    $gf = GridField::create(
+                        'Results',
+                        'Matching Records',
+                        $list,
+                        $config = GridFieldConfig_RecordEditor::create()
+                    ),
                 ],
-                'FilterSelection'
             );
-            $list = $this->getSelectionDataList();
-            if ($list instanceof DataList) {
-                $fields->addFieldsToTab(
-                    'Root.Matches',
-                    [
-                        $gf = GridField::create(
-                            'Results',
-                            'Matching Records',
-                            $list,
-                            $config = GridFieldConfig_RecordEditor::create()
-                        ),
-                    ],
-                );
-                $fields->fieldByName('Root.Matches')?->setTitle(
-                    'Matches: ' . ($list->count())
-                );
-            }
+            $fields->fieldByName('Root.Matches')?->setTitle(
+                'Matches: ' . ($list->count())
+            );
+        }
+        $config->removeComponentsByType(GridFieldAddNewButton::class);
+        $config->removeComponentsByType(GridFieldDeleteAction::class);
 
-            $config->removeComponentsByType(GridFieldAddNewButton::class);
-            $config->removeComponentsByType(GridFieldDeleteAction::class);
-            $displayFields = $this->getSelectionDisplayFields();
-            if ($displayFields !== []) {
-                $config
-                    ->getComponentByType(GridFieldDataColumns::class)
-                    ->setDisplayFields($displayFields);
-            }
+        $displayFields = $this->getSelectionDisplayFields();
+        if ($displayFields !== []) {
+            $config
+                ->getComponentByType(GridFieldDataColumns::class)
+                ->setDisplayFields($displayFields);
         }
 
         // $fields->addFieldsToTab(
@@ -260,30 +258,28 @@ class Selection extends DataObject
     protected function getSelectClassNameField(?bool $grouped = true): OptionsetGroupedField|ReadonlyField
     {
         if ($this->HasValidClassName()) {
-            $field = ReadonlyField::create(
+            return ReadonlyField::create(
                 'ModelClassNameNice',
                 $this->fieldLabel('ModelClassNameNice'),
                 $this->getModelClassNameNice()
             );
-        } else {
-            $field = OptionsetGroupedField::create(
-                'ModelClassName',
-                $this->fieldLabel('ModelClassName'),
-                Injector::inst()->get(ClassAndFieldInfo::class)->getListOfClasses(
-                    array_replace(
-                        $this->Config()->get('class_and_field_inclusion_exclusion_schema'),
-                        ['grouped' => $grouped]
-                    ),
-                )
-            )->setDescription(
-                '
+        }
+
+        return OptionsetGroupedField::create(
+            'ModelClassName',
+            $this->fieldLabel('ModelClassName'),
+            Injector::inst()->get(ClassAndFieldInfo::class)->getListOfClasses(
+                array_replace(
+                    $this->Config()->get('class_and_field_inclusion_exclusion_schema'),
+                    ['grouped' => $grouped]
+                ),
+            )
+        )->setDescription(
+            '
                     Please select the record type you want to use for your selection.
                     Once you have this locked in (saved), you can start to make your selection.
                 '
-            );
-        }
-
-        return $field;
+        );
     }
 
 
@@ -300,7 +296,7 @@ class Selection extends DataObject
     public function getNumberOfRecords(): int
     {
         $list = $this->getSelectionDataList();
-        if ($list && $list->exists()) {
+        if ($list instanceof DataList && $list->exists()) {
             return $list->count();
         }
 
@@ -330,7 +326,7 @@ class Selection extends DataObject
     public function getRawSqlInfo(): string
     {
         $list = $this->getSelectionDataList();
-        if ($list && $this->isDebug()) {
+        if ($list instanceof DataList && $this->isDebug()) {
             return $list->sql();
         }
 
@@ -340,7 +336,7 @@ class Selection extends DataObject
     public function getListOfIds(): string
     {
         $list = $this->getSelectionDataList();
-        if ($list && $list->exists() && $this->isDebug()) {
+        if ($list instanceof DataList && $list->exists() && $this->isDebug()) {
             return implode(', ', $list->columnUnique('ID'));
         }
 

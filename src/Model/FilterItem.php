@@ -172,14 +172,10 @@ class FilterItem extends DataObject
         if ($this->IsEmpty) {
             $filterValue = '[Empty Value]';
         } else {
-            if (!isset($filterValue)) {
-                $filterValue = $this->getFieldValueCalculated();
-            }
-
+            $filterValue ??= $this->getFieldValueCalculated();
             if (in_array($filterValue, [0, '0', false], true)) {
                 $filterValue = 'NO, ZERO OR FALSE';
             }
-
             if (in_array($filterValue, [1, '1', true], true)) {
                 $filterValue = 'YES, TRUE OR ONE';
             }
@@ -453,7 +449,7 @@ class FilterItem extends DataObject
     }
 
     /**
-     * @return ValidationResult
+     * @return \SilverStripe\Core\Validation\ValidationResult
      */
     #[Override]
     public function validate()
