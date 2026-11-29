@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\Selections\Model;
 
+use SilverStripe\Core\Validation\ValidationResult;
 use Override;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\CheckboxField;
@@ -448,7 +449,7 @@ class FilterItem extends DataObject
     }
 
     /**
-     * @return \SilverStripe\Core\Validation\ValidationResult
+     * @return ValidationResult
      */
     #[Override]
     public function validate()
@@ -488,7 +489,7 @@ class FilterItem extends DataObject
                     $f = null;
                 } else {
                     $f = $fields->fieldByName($this->FieldName);
-                    if ($f && $f instanceof FormField) {
+                    if ($f instanceof FormField && $f instanceof FormField) {
                         $f->setName('FilterValue');
                     }
                 }

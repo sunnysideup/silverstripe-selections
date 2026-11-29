@@ -215,7 +215,7 @@ class Selection extends DataObject
             $config->removeComponentsByType(GridFieldDeleteAction::class);
             $config->addComponent(GridFieldDeleteAction::create(false));
             if ($name !== 'FilterSelection') {
-                $config->addComponent(new GridFieldSortableRows('SortOrder'));
+                $config->addComponent(GridFieldSortableRows::create('SortOrder'));
             }
         }
 
