@@ -452,7 +452,7 @@ class FilterItem extends DataObject
      * @return ValidationResult
      */
     #[Override]
-    public function validate()
+    public function validate(): ValidationResult
     {
         $result = parent::validate();
         if ($this->FieldName && $this->ID && $this->SelectionID) {
