@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Sunnysideup\Selections\Model;
 
 use Override;
-use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\DropdownField;
