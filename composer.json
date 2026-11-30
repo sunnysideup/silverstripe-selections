@@ -21,7 +21,8 @@
     "sunnysideup/classes-and-fields-info": "dev-main",
     "sunnysideup/add-casted-variables": "dev-main",
     "sunnysideup/optionsetfield-grouped": "dev-main",
-    "silverstripe/admin": "^3"
+    "silverstripe/admin": "^3",
+    "undefinedoffset/sortablegridfield": "^3.0"
   },
   "autoload": {
     "psr-4": {
